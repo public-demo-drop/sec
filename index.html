@@ -1385,8 +1385,10 @@ function Picker({ bank, sel, setSel, onStart, stats, onReset }) {
   </section>`;
 }
 
-function Drill({ pool, onAnswer, onExit, onOpenLog, missedCount }) {
+function Drill({ pool, stats, onAnswer, onExit, onOpenLog, missedCount }) {
   const quiz = useQuiz(pool);
+  const [aR, aW] = Object.values(stats).reduce((a, v) => [a[0] + v[0], a[1] + v[1]], [0, 0]);
+  const aPct = aR + aW ? Math.round((aR / (aR + aW)) * 100) : null;
   const { q, phase } = quiz;
   const seen = useRef(null);
   useEffect(() => {
@@ -1405,9 +1407,9 @@ function Drill({ pool, onAnswer, onExit, onOpenLog, missedCount }) {
         <${Foot} quiz=${quiz}/>
       </section>`}</main>
     <footer class="bottom">
-      <div class="tally" role="status" aria-label="Score so far">
-        <span class="pct">${quiz.pct === null ? "–" : html`<${CountUp} value=${quiz.pct} suffix="%"/>`}</span>
-        <span class="ok"><b>${quiz.right}</b>right</span><span class="bad"><b>${quiz.wrong}</b>wrong</span>
+      <div class="tally" role="status" aria-label="All-time score">
+        <span class="pct">${aPct === null ? "–" : html`<${CountUp} value=${aPct} suffix="%"/>`}</span>
+        <span class="ok"><b>${aR}</b>right</span><span class="bad"><b>${aW}</b>wrong</span>
         <span>${phase === "done" ? "finished" : `${quiz.i + 1} / ${quiz.total}`}</span>
       </div>
       <${Hints} quiz=${quiz}/>
@@ -1443,7 +1445,7 @@ function App() {
     ${err ? html`<main class="stage"><p class="empty">The question bank did not load. Reload the page to try again.</p></main>`
       : !bank ? html`<main class="stage"><p class="empty">Loading questions</p></main>`
       : run === 0 ? html`<main class="stage"><${Picker} bank=${bank} sel=${sel} setSel=${setSel} onStart=${() => setRun(Date.now())} stats=${stats} onReset=${() => { setStats({}); setMissed([]); }}/></main>`
-      : html`<${Drill} key=${run} pool=${pool} onAnswer=${onAnswer} onExit=${() => setRun(0)} onOpenLog=${() => setOpen(true)} missedCount=${missed.length}/>`}
+      : html`<${Drill} key=${run} pool=${pool} stats=${stats} onAnswer=${onAnswer} onExit=${() => setRun(0)} onOpenLog=${() => setOpen(true)} missedCount=${missed.length}/>`}
     <${MissLog} items=${missed} onClear=${() => setMissed([])} onClose=${() => setOpen(false)}/>
   </div>`;
 }

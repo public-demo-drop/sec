@@ -1266,7 +1266,7 @@ function ClickSpark({ burst = false }) {
       raf = sparks.length || parts.length ? requestAnimationFrame(draw) : 0;
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
-    const down = (e) => { const d = dpr(); lastP = { x: e.clientX * d, y: e.clientY * d, t: performance.now() }; sparks.push({ x: lastP.x, y: lastP.y, t: lastP.t, col: css("--spark") }); kick(); };
+    const down = (e) => { const d = dpr(); lastP = { x: e.clientX * d, y: e.clientY * d, t: performance.now() }; };
     const res = (e) => {
       if (!burst || !e.detail.ok) return;
       const now = performance.now(), fresh = now - lastP.t < 1500;
